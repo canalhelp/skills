@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Short em codigo</title>
+<style>
+/* ================= PADRAO VISUAL =================
+   Para usar a sua marca, troque so' as cores de :root. Nao mexa nas medidas da area segura. */
+@font-face { font-family: "Inter"; font-weight: 900; src: url("fontes/Inter-Black.ttf") format("truetype"); }
+@font-face { font-family: "Inter"; font-weight: 700; src: url("fontes/Inter-Bold.ttf") format("truetype"); }
+:root {
+  --laranja: rgb(255,140,40); --ciano: #22C3E6; --marinho: #0E1A2B; --noite: #060D18; --branco: #FFFFFF;
+  --margem: 54px;        /* 5% da largura: nenhum texto encosta na borda */
+  --topo-livre: 150px;   /* acima disso, so' o credito ou a sua marca */
+  --base-livre: 384px;   /* ultimo quinto da tela: livre (botoes e titulo do aplicativo ficam ali) */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--noite); }
+#palco { position: relative; width: 1080px; height: 1920px; overflow: hidden; color: var(--branco);
+  font-family: "Inter", "Arial Black", "DejaVu Sans", Arial, sans-serif; font-weight: 900;
+  background: radial-gradient(120% 70% at 50% 40%, #173355 0%, var(--marinho) 48%, var(--noite) 100%); }
+#grade { position: absolute; inset: -90px; opacity: .55;
+  background-image: linear-gradient(rgba(34,195,230,.09) 2px, transparent 2px), linear-gradient(90deg, rgba(34,195,230,.09) 2px, transparent 2px);
+  background-size: 90px 90px; animation: grade-anda 12s linear infinite; }
+@keyframes grade-anda { from { transform: translate(0, 0); } to { transform: translate(-90px, -90px); } }
+#credito { position: absolute; left: var(--margem); top: 72px; z-index: 50; font-weight: 700; font-size: 24px; letter-spacing: 1px; color: rgba(255,255,255,.6); }
+.cena { position: absolute; inset: 0; visibility: hidden; }
+.area { position: absolute; left: var(--margem); right: var(--margem); top: var(--topo-livre); bottom: var(--base-livre);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.frase { font-family: Georgia, "DejaVu Serif", "Liberation Serif", serif; font-style: italic; font-weight: 400; font-size: 58px; line-height: 1.15; color: #DCE9F5; margin-bottom: 18px; }
+.etiqueta { font-weight: 900; font-size: 34px; letter-spacing: 6px; line-height: 1; color: var(--ciano); border: 3px solid var(--ciano); border-radius: 40px; padding: 12px 26px 10px; margin-bottom: 30px; }
+.grande { font-weight: 900; font-size: 150px; line-height: 1.04; letter-spacing: -2px; text-transform: uppercase; }
+.destaque { color: var(--laranja); }
+.marca-texto { display: inline-block; background: var(--laranja); color: var(--marinho); padding: .17em 22px .04em; border-radius: 8px; line-height: 1; margin-top: 12px; }   /* o respiro de cima e' para os acentos (I', E^, A~) nao sairem da faixa */
+.apoio { font-weight: 700; font-size: 52px; line-height: 1.2; margin-top: 28px; }
+.desenho { position: relative; flex: none; width: 560px; height: 360px; margin-top: 44px; }   /* a caixa do desenho da cena: UM por cena */
+/* ================= FIM DO PADRAO ================= */
+
+/* ---------- EXEMPLO (apague as tres cenas de exemplo e escreva as suas) ----------
+   Regras do motor:
+   1. Cada cena e' uma <section class="cena" id="nome" data-ini="segundos" data-fim="segundos">. O motor mostra a cena so' nesse intervalo.
+   2. Toda animacao e' CSS @keyframes. Dentro de uma cena, o tempo e o animation-delay contam A PARTIR DO INICIO DA CENA.
+      Fora das cenas (fundo, credito), contam a partir do segundo zero do video.
+   3. Use animation-fill-mode: both nas entradas. Para a saida, use uma animacao separada so' de opacity com "forwards".
+   4. Nunca use display:none nem transition; nunca use setTimeout. Animacao feita em JavaScript vai em window.aoMudarTempo(t).
+   5. Para duas cenas se emendarem sem corte seco, faca o data-fim de uma passar um pouco do data-ini da outra.
+   6. O desenho da cena fica dentro de <div class="desenho" data-mostra="uma frase dizendo o que o desenho mostra">.
+   7. SOM: todo elemento que ENTRA leva data-som="clique". O motor toca o clique no instante da entrada (inicio da cena + animation-delay)
+      e toca sozinho um whoosh em cada troca de cena. Nao baixe arquivo de som.
+   8. LOOP: a ultima cena repete a capa (mesmos textos, mesmo lugar, mesmo desenho), para o ultimo quadro emendar com o primeiro. */
+#capa .area { animation: respira 1.6s ease-out both, some .25s 1.35s ease-in forwards; }
+@keyframes respira { from { transform: scale(1); } to { transform: scale(1.05); } }
+@keyframes some { to { opacity: 0; } }
+#c2 .area { animation: some .25s 1.45s ease-in forwards; }
+#volta .area { animation: aparece .4s ease-out both; }
+@keyframes aparece { from { opacity: 0; } to { opacity: 1; } }
+.pop { animation: pop .45s cubic-bezier(.2,1.5,.4,1) both; }
+.pop.depois { animation-delay: .12s; }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.sobe { animation: sobe .4s .28s ease-out both; }
+@keyframes sobe { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.degraus { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: flex-end; gap: 22px; }
+.degraus i { display: block; width: 120px; border: 6px solid var(--ciano); border-radius: 12px; background: rgba(34,195,230,.14); animation: acende 1.1s ease-in-out infinite; }
+.degraus i:nth-child(1) { height: 90px; }
+.degraus i:nth-child(2) { height: 160px; }
+.degraus i:nth-child(3) { height: 230px; border-color: var(--laranja); background: rgba(255,140,40,.16); }
+@keyframes acende { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.6); } }
+.barra { position: absolute; left: 40px; right: 40px; top: 150px; height: 48px; border: 6px solid var(--ciano); border-radius: 24px; overflow: hidden; }
+.barra b { display: block; height: 100%; width: 0; background: var(--laranja); animation: enche 1s .45s ease-in-out both; }
+@keyframes enche { to { width: 100%; } }
+</style>
+</head>
+<body>
+<div id="palco">
+  <div id="grade"></div>
+  <!-- CREDITO: pode apagar esta linha ou trocar pela sua marca. -->
+  <div id="credito">feito com a skill do Canal Help</div>
+
+  <!-- CENA DE EXEMPLO 1: a capa. No quadro 0 o titulo JA' esta' inteiro na tela. -->
+  <section class="cena" id="capa" data-ini="0" data-fim="1.6">
+    <div class="area">
+      <div class="frase">frase pequena serifada</div>
+      <div class="grande">TÍTULO<br><span class="marca-texto">FORTE</span></div>
+      <div class="desenho" data-mostra="tres degraus, do menor ao maior: a ideia de subir de nivel">
+        <div class="degraus"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CENA DE EXEMPLO 2: cada elemento que entra leva data-som="clique". -->
+  <section class="cena" id="c2" data-ini="1.4" data-fim="3.1">
+    <div class="area">
+      <div class="etiqueta pop" data-som="clique">ETIQUETA</div>
+      <div class="grande destaque pop depois" data-som="clique">PALAVRA</div>
+      <div class="apoio sobe" data-som="clique">uma linha de apoio curta</div>
+      <div class="desenho" data-mostra="uma barra que enche ate o fim: a tarefa sendo concluida">
+        <div class="barra"><b></b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CENA DE EXEMPLO 3: a volta para a capa (loop). Mesmos textos, mesmo lugar, mesmo desenho da capa. -->
+  <section class="cena" id="volta" data-ini="2.9" data-fim="4">
+    <div class="area" data-som="clique">
+      <div class="frase">frase pequena serifada</div>
+      <div class="grande">TÍTULO<br><span class="marca-texto">FORTE</span></div>
+      <div class="desenho" data-mostra="os mesmos tres degraus da capa: o video recomeca daqui">
+        <div class="degraus"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ================= MOTOR: nao altere ================= */
+window.DURACAO = 4;      // <<< duracao total do video, em segundos (troque para a duracao pedida)
+
+// o fundo anda exatamente um quadradinho da grade por video: assim o fundo tambem emenda no loop
+document.getElementById("grade").style.animationDuration = window.DURACAO + "s";
+
+// O programa render.mjs chama irPara(segundos) antes de fotografar cada quadro.
+window.irPara = function (t) {
+  document.querySelectorAll(".cena").forEach(function (c) {
+    c.style.visibility = (t >= +c.dataset.ini && t < +c.dataset.fim) ? "visible" : "hidden";
+  });
+  document.getAnimations().forEach(function (a) {
+    var alvo = a.effect && a.effect.target, cena = alvo && alvo.closest ? alvo.closest(".cena") : null;
+    var local = cena ? Math.max(0, t - (+cena.dataset.ini)) : t;
+    a.pause(); a.currentTime = local * 1000;
+  });
+  if (window.aoMudarTempo) window.aoMudarTempo(t);
+};
+
+// Lista dos sons do video: um whoosh em cada troca de cena e um clique na entrada de cada elemento marcado com data-som.
+window.listaDeSons = function () {
+  var sons = [];
+  document.querySelectorAll(".cena").forEach(function (c) {
+    var ini = +c.dataset.ini;
+    if (ini > 0) sons.push({ t: ini, tipo: "whoosh" });
+    c.querySelectorAll("[data-som]").forEach(function (el) {
+      var atraso = parseFloat(getComputedStyle(el).animationDelay) || 0;
+      sons.push({ t: Math.round((ini + atraso) * 1000) / 1000, tipo: el.getAttribute("data-som") || "clique" });
+    });
+  });
+  return sons.filter(function (s) { return s.t >= 0 && s.t < window.DURACAO; }).sort(function (a, b) { return a.t - b.t; });
+};
+
+// Conferencia automatica. No MEIO de cada cena: texto dentro da area segura, reto, sem encostar em outro texto nem no desenho;
+// um desenho por cena, com data-mostra; som de entrada. No fim: o ULTIMO quadro tem de voltar para a CAPA (loop).
+window.conferir = function () {
+  var E = 54, D = 1080 - 54, C = 150, B = 1920 - 384, falhas = [], cenas = [];
+  var proprio = function (el) { return Array.prototype.map.call(el.childNodes, function (n) { return n.nodeType === 3 ? n.textContent : ""; }).join(" ").replace(/\s+/g, " ").trim(); };
+  var temTexto = function (el) { return !!proprio(el); };
+  var inclinado = function (el, raiz) { for (var e = el; e && e !== raiz.parentNode; e = e.parentNode) { var m = getComputedStyle(e).transform; if (m && m !== "none") { var v = m.match(/-?[\d.e-]+/g); if (v && Math.abs(parseFloat(v[1])) > 0.01) return true; } } return false; };
+  var opaco = function (el) { var o = 1; for (var e = el; e && e.nodeType === 1; e = e.parentNode) o *= parseFloat(getComputedStyle(e).opacity); return o; };
+  var cruza = function (a, b) { return a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2; };
+  var caixa = function (r) { return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
+  var fora = function (r) { return r.left < E - 1 || r.right > D + 1 || r.top < C - 1 || r.bottom > B + 1; };
+  document.querySelectorAll(".cena").forEach(function (c) {
+    var ini = +c.dataset.ini, fim = +c.dataset.fim, meio = (ini + fim) / 2;
+    cenas.push({ id: c.id || "sem-id", ini: ini, fim: fim, meio: meio });
+    if (!c.id) falhas.push({ cena: "sem-id", problema: "toda cena precisa de um id" });
+    window.irPara(meio);
+    var textos = Array.prototype.filter.call(c.querySelectorAll("*"), temTexto).map(function (el) { return { el: el, r: el.getBoundingClientRect(), txt: proprio(el).slice(0, 28) }; }).filter(function (x) { return x.r.width > 0 && x.r.height > 0; });
+    if (!textos.length) falhas.push({ cena: c.id, problema: "cena sem texto no meio dela" });
+    textos.forEach(function (x) {
+      if (fora(x.r)) falhas.push({ cena: c.id, texto: x.txt, problema: "texto fora da area segura", caixa: caixa(x.r), area: [E, C, D, B] });
+      if (inclinado(x.el, c)) falhas.push({ cena: c.id, texto: x.txt, problema: "texto inclinado (texto e' sempre reto)" });
+    });
+    for (var i = 0; i < textos.length; i++) for (var j = i + 1; j < textos.length; j++) {
+      var a = textos[i], b = textos[j]; if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      if (cruza(a.r, b.r)) falhas.push({ cena: c.id, texto: a.txt + " x " + b.txt, problema: "um texto em cima do outro" });
+    }
+    var ds = c.querySelectorAll(".desenho");
+    if (ds.length !== 1) falhas.push({ cena: c.id, problema: ds.length ? "mais de um desenho na cena (e' UM por cena)" : "cena sem desenho (falta a caixa .desenho)" });
+    else {
+      var d = ds[0], dr = d.getBoundingClientRect();
+      if ((d.getAttribute("data-mostra") || "").trim().length < 15) falhas.push({ cena: c.id, problema: "o desenho precisa de data-mostra dizendo, em uma frase, o que ele mostra" });
+      if (fora(dr)) falhas.push({ cena: c.id, problema: "desenho fora da area segura", caixa: caixa(dr), area: [E, C, D, B] });
+      textos.forEach(function (x) { if (!d.contains(x.el) && cruza(x.r, dr)) falhas.push({ cena: c.id, texto: x.txt, problema: "texto em cima do desenho" }); });
+    }
+    if (ini > 0 && !c.querySelector("[data-som]")) falhas.push({ cena: c.id, problema: "cena sem som de entrada: ponha data-som=\"clique\" nos elementos que entram" });
+  });
+  var retrato = function (t) {
+    window.irPara(t); var l = [];
+    document.querySelectorAll(".cena").forEach(function (c) {
+      if (c.style.visibility !== "visible") return;
+      Array.prototype.forEach.call(c.querySelectorAll("*"), function (el) {
+        if (!temTexto(el)) return; var r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0 || opaco(el) < 0.5) return;
+        l.push({ txt: proprio(el), x: r.left, y: r.top, w: r.width, h: r.height });
+      });
+    });
+    return l;
+  };
+  var capa = retrato(0), ultimo = retrato(window.DURACAO - 1 / 30);
+  var igual = function (a, b) { return a.txt === b.txt && Math.abs(a.x - b.x) <= 12 && Math.abs(a.y - b.y) <= 12 && Math.abs(a.w - b.w) <= 12 && Math.abs(a.h - b.h) <= 12; };
+  if (!capa.length) falhas.push({ problema: "o quadro 0 (a capa) esta' sem texto visivel" });
+  capa.forEach(function (a) { if (!ultimo.some(function (b) { return igual(a, b); })) falhas.push({ problema: "LOOP: o ultimo quadro nao volta para a capa", falta_no_ultimo_quadro: a.txt }); });
+  ultimo.forEach(function (b) { if (!capa.some(function (a) { return igual(a, b); })) falhas.push({ problema: "LOOP: o ultimo quadro tem texto que a capa nao tem, ou fora do lugar", sobra_no_ultimo_quadro: b.txt }); });
+  var sons = window.listaDeSons();
+  if (!sons.length) falhas.push({ problema: "o video esta' sem nenhum som (veja a regra 7 do motor)" });
+  window.irPara(0);
+  return { duracao: window.DURACAO, cenas: cenas, sons: sons, falhas: falhas };
+};
+
+// Para assistir no navegador em tempo real (sem som), abra o arquivo com ?tocar no fim do endereco.
+if (location.search.indexOf("tocar") >= 0) { var t0 = performance.now(); (function laco() { window.irPara(((performance.now() - t0) / 1000) % window.DURACAO); requestAnimationFrame(laco); })(); }
+else window.irPara(0);
+</script>
+</body>
+</html>
